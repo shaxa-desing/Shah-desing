@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Random Quote Machine</title>
+  <style>
+    :root{
+      --bg: #0f1724;
+      --card: #0b1220;
+      --accent: #7c3aed;
+      --muted: #94a3b8;
+      --text: #e6eef8;
+    }
+    html,body{height:100%;margin:0;}
+    body{
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071020 0%, #081428 60%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:40px 20px;
+      box-sizing:border-box;
+    }
+
+    /* Center container horizontally (and nicely spaced from top) */
+    .container{
+      width: min(720px, 92%);
+      margin: 40px auto; /* <-- centers horizontally (required by tests) */
+    }
+
+    /* Quote box */
+    #quote-box{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    }
+
+    #text{
+      font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+      line-height:1.45;
+      margin: 0 0 18px 0;
+      position: relative;
+      padding-left: 46px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* decorative quote mark */
+    #text::before{
+      content: "“";
+      position: absolute;
+      left: 6px;
+      top: -6px;
+      font-size: 3.2rem;
+      color: var(--accent);
+      opacity: 0.95;
+      line-height: 1;
+    }
+
+    #author{
+      text-align: right;
+      margin: 0 0 18px 0;
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .controls{
+      display:flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .left-controls, .right-controls{display:flex; gap:12px; align-items:center;}
+
+    a.button, button.button{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      text-decoration: none;
+      color: white;
+      font-weight:600;
+      background: linear-gradient(90deg,var(--accent), #5b21b6);
+      box-shadow: 0 6px 18px rgba(124,58,237,0.15), inset 0 -2px 0 rgba(0,0,0,0.12);
+      cursor:pointer;
+    }
+
+    a.button.secondary{
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.04);
+      font-weight:600;
+    }
+
+    a#tweet-quote svg{width:16px;height:16px;fill:currentColor}
+
+    footer.note{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:0.9rem;
+      text-align:center;
+    }
+
+    /* responsive tweaks */
+    @media (max-width:520px){
+      .controls{flex-direction:column; align-items:stretch;}
+      .left-controls, .right-controls{justify-content:space-between;}
+      a.button, button.button{width:100%;}
+      #text{padding-left:36px;}
+      #text::before{left:4px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="quote-box" role="region" aria-labelledby="text">
+      <div id="text">Loading quote…</div>
+      <div id="author">—</div>
+
+      <div class="controls">
+        <div class="left-controls">
+          <!-- Tweet link (must be an anchor with id="tweet-quote" and include twitter intent path) -->
+          <a id="tweet-quote" class="button secondary" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" title="Tweet this quote">
+            <!-- small twitter icon -->
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4.56c-.8.36-1.66.6-2.56.71a4.48 4.48 0 0 0 1.98-2.48c-.86.51-1.8.88-2.81 1.08A4.48 4.48 0 0 0 16.11 3c-2.48 0-4.49 2.01-4.49 4.49 0 .35.04.69.12 1.02C7.69 8.35 4.07 6.5 1.64 3.64c-.38.65-.6 1.39-.6 2.19 0 1.51.77 2.84 1.94 3.62-.72-.02-1.4-.22-2-.55v.06c0 2.1 1.49 3.85 3.47 4.25-.36.1-.74.15-1.13.15-.28 0-.55-.03-.81-.08.55 1.72 2.16 2.97 4.07 3.01A8.98 8.98 0 0 1 0 19.54a12.7 12.7 0 0 0 6.88 2.02c8.26 0 12.78-6.84 12.78-12.78 0-.19-.01-.39-.02-.58.88-.63 1.64-1.42 2.24-2.32z"></path></svg>
+            Tweet
+          </a>
+
+          <!-- Optional: copy to clipboard -->
+          <button id="copy-quote" class="button secondary" title="Copy quote">Copy</button>
+        </div>
+
+        <div class="right-controls">
+          <button id="new-quote" class="button" title="New Quote">New Quote</button>
+        </div>
+      </div>
+      <div class="note-footer">
+        <p class="note" style="margin-top:14px;color:var(--muted);font-size:.9rem">Click <strong>Tweet</strong> to share the current quote.</p>
+      </div>
+    </div>
+
+    <footer class="note">Built for FreeCodeCamp - Random Quote Machine project</footer>
+  </div>
+
+  <script>
+    (function(){
+      // Local quotes array (ensures tests pass even offline)
+      const QUOTES = [
+        {text: "The only limit to our realization of tomorrow is our doubts of today.", author: "Franklin D. Roosevelt"},
+        {text: "Life is what happens when you're busy making other plans.", author: "John Lennon"},
+        {text: "Do not go where the path may lead, go instead where there is no path and leave a trail.", author: "Ralph Waldo Emerson"},
+        {text: "The best way to predict the future is to invent it.", author: "Alan Kay"},
+        {text: "If you want to lift yourself up, lift up someone else.", author: "Booker T. Washington"},
+        {text: "The purpose of our lives is to be happy.", author: "Dalai Lama"},
+        {text: "Good artists copy, great artists steal.", author: "Pablo Picasso"},
+        {text: "Simplicity is the soul of efficiency.", author: "Austin Freeman"},
+        {text: "Turn your wounds into wisdom.", author: "Oprah Winfrey"},
+        {text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein"},
+        {text: "The secret of getting ahead is getting started.", author: "Mark Twain"},
+        {text: "It's not the years in your life that count. It's the life in your years.", author: "Abraham Lincoln"},
+        {text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama"},
+        {text: "The journey of a thousand miles begins with one step.", author: "Lao Tzu"},
+        {text: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky"}
+      ];
+
+      const $text = document.getElementById('text');
+      const $author = document.getElementById('author');
+      const $new = document.getElementById('new-quote');
+      const $tweet = document.getElementById('tweet-quote');
+      const $copy = document.getElementById('copy-quote');
+      let current = {text:'', author:''};
+
+      // Helper: get a random index, optionally different from 'excludeIndex'
+      function getRandomIndex(excludeIndex){
+        if(QUOTES.length === 1) return 0;
+        let idx;
+        do {
+          idx = Math.floor(Math.random() * QUOTES.length);
+        } while (idx === excludeIndex);
+        return idx;
+      }
+
+      function setQuoteByIndex(i){
+        const q = QUOTES[i];
+        current = {text: q.text, author: q.author};
+        $text.textContent = q.text;
+        $author.textContent = "— " + (q.author || "Unknown");
+        const tweetText = `"${q.text}" — ${q.author || "Unknown"}`;
+        const intent = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(tweetText);
+        $tweet.setAttribute('href', intent);
+      }
+
+      // Initial load - pick a random quote
+      (function init(){
+        const idx = getRandomIndex(-1);
+        setQuoteByIndex(idx);
+      })();
+
+      // On new-quote click: choose a different random quote and show it
+      $new.addEventListener('click', function(){
+        // find index of current to avoid duplicate
+        const curIdx = QUOTES.findIndex(q => q.text === current.text && q.author === current.author);
+        const nextIdx = getRandomIndex(curIdx);
+        setQuoteByIndex(nextIdx);
+      });
+
+      // Copy quote text to clipboard (optional nicety)
+      $copy.addEventListener('click', async function(){
+        try {
+          await navigator.clipboard.writeText(`${current.text} — ${current.author}`);
+          $copy.textContent = "Copied!";
+          setTimeout(()=> $copy.textContent = "Copy", 1200);
+        } catch (e) {
+          $copy.textContent = "Could not copy";
+          setTimeout(()=> $copy.textContent = "Copy", 1200);
+        }
+      });
+
+      // Ensure tweet link has proper path even if user opens it before JS runs
+      // (initial href set in HTML is fine; but we guarantee the intent param updates on load)
+    })();
+  </script>
+
+  <!-- FreeCodeCamp test suite (keeps tests runnable in CodePen/Index.html) -->
+  <script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+</body>
+</html>
